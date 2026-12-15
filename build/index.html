@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>AI Spend Radar — Independent Growth Assignment</title>
+  <link rel="icon" href="radar.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+  <script defer src="js/scoring.js"></script>
+  <script defer src="js/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <aside class="sidebar">
+    <a class="brand" href="#overview">
+      <svg width="33" height="33" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="16" cy="16" r="13"/><circle cx="16" cy="16" r="8"/><circle cx="16" cy="16" r="3"/><path d="M16 16 26 7"/></svg>
+      <span>AI Spend Radar<small>Independent Growth Assignment</small></span>
+    </a>
+    <nav aria-label="Dashboard">
+      <a href="#overview">Overview</a>
+      <a href="#prospects">Prospect explorer</a>
+      <a href="#methodology">Methodology</a>
+      <a href="#prompts">Claude prompts</a>
+      <a href="#audit">Research audit</a>
+      <a href="#rerun">Monthly rerun</a>
+    </nav>
+    <button id="theme" type="button" class="theme">Switch to dark theme</button>
+  </aside>
+  <main id="main" tabindex="-1">
+    <header class="context"><span>Growth intelligence</span><span id="snapshot"></span></header>
+    <p id="load-state" role="status">Loading research snapshot…</p>
+    <div id="workspace" hidden>
+      <aside class="notice" aria-label="Research limitations"><strong>Research limitations</strong><p id="limitations"></p><ul id="warnings"></ul></aside>
+      <section id="overview" aria-labelledby="overview-title">
+        <h1 id="overview-title">Prospect overview</h1>
+        <p class="subhead">Recently funded B2B AI companies with documented India ties.</p>
+        <div id="metrics" class="metrics"></div>
+        <div class="overview-grid">
+          <article class="panel"><h2>Priority accounts</h2><ol id="shortlist" class="shortlist"></ol></article>
+          <article class="panel"><h2>Funding stages</h2><div id="stage-chart"></div><h2 class="spaced">Score distribution</h2><div id="score-chart"></div></article>
+        </div>
+      </section>
+      <section id="prospects" aria-labelledby="prospects-title" hidden>
+        <h1 id="prospects-title">Prospect explorer</h1>
+        <p class="subhead">Search the snapshot and export the accounts in your current view.</p>
+        <div class="panel">
+          <form id="filters">
+            <label>Company search<input id="search" type="search" placeholder="e.g. Hunar AI"></label>
+            <label>Funding stage<select id="stage"><option value="">All stages</option></select></label>
+            <label>Historical verification<select id="verification"><option value="">All statuses</option></select></label>
+            <label>Score range<select id="range"><option value="">All scores</option></select></label>
+            <label>Sort by<select id="sort"><option value="rank">Rank · best first</option><option value="-rank">Rank · lowest first</option><option value="company_name">Company · A to Z</option><option value="-total_score">Score · high to low</option><option value="total_score">Score · low to high</option><option value="-funding_date">Funding date · newest</option><option value="funding_date">Funding date · oldest</option><option value="-funding_amount_usd_equivalent">Round size · largest USD equivalent</option></select></label>
+            <button type="reset">Reset filters</button>
+          </form>
+          <div class="table-toolbar"><p id="result-count" role="status"></p><button id="export" class="primary" type="button">Export filtered CSV</button></div>
+          <p id="empty" hidden>No prospects match. Try changing or resetting the filters.</p>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable prospect results">
+            <table><thead><tr><th scope="col">Rank</th><th scope="col">Company</th><th scope="col">Funding</th><th scope="col">Stage</th><th scope="col">Funding date</th><th scope="col">Decision-maker</th><th scope="col">Score</th><th scope="col">Historical status</th><th scope="col">Manual attestation</th><th scope="col">Profile</th></tr></thead><tbody id="table-body"></tbody></table>
+          </div>
+        </div>
+      </section>
+      <section id="methodology" aria-labelledby="methodology-title" hidden>
+        <h1 id="methodology-title">Methodology</h1><div id="method-content" class="cards"></div>
+      </section>
+      <section id="prompts" aria-labelledby="prompts-title" hidden>
+        <h1 id="prompts-title">Claude prompt library</h1><p class="subhead">Reusable prompts from Claude’s saved build specification and research README.</p>
+        <div id="prompt-content" class="cards"></div>
+      </section>
+      <section id="audit" aria-labelledby="audit-title" hidden>
+        <h1 id="audit-title">Research audit</h1><div id="audit-content" class="cards"></div>
+      </section>
+      <section id="rerun" aria-labelledby="rerun-title" hidden>
+        <h1 id="rerun-title">Monthly rerun guide</h1>
+        <p class="subhead">Research and human review are manual. The dashboard loads the latest local JSON release.</p>
+        <article class="panel">
+          <ol class="guide">
+            <li>Choose a new reference date in YYYY-MM-DD format. Archive the existing CSV and JSON before starting.</li>
+            <li>Run the discovery prompt with the new reference date and funding window shown in Methodology.</li>
+            <li>Check funding against independent editorial sources. Review India presence, B2B AI fit and the decision-maker’s role and source.</li>
+            <li>Update <code>build/data/prospects.csv</code>. Preserve sourced evidence, explicit unknowns and manual attestation status.</li>
+            <li>From the project root, validate with <code>python3 build/tests/validate_dataset.py --csv build/data/prospects.csv --as-of YYYY-MM-DD</code>.</li>
+            <li>Review discrepancies against the evidence. Resolve validation errors, review warnings and run again with <code>--strict-manual</code> to check attestation. Use <code>ATTESTED</code> only after genuine human review.</li>
+            <li>After normal validation passes, repeat the command with <code>--write-json</code>. Update the release metadata and correction log for the new audit.</li>
+            <li>Reload the local dashboard and check the reference date, rankings and warnings against the new release.</li>
+          </ol>
+        </article>
+      </section>
+    </div>
+  </main>
+  <dialog id="profile" aria-labelledby="profile-title">
+    <header class="dialog-head"><div><p class="eyebrow">Company profile</p><h2 id="profile-title"></h2></div><button id="close-profile" type="button" autofocus>Close <span aria-hidden="true">×</span></button></header>
+    <div id="profile-content"></div>
+  </dialog>
+  <div id="feedback" class="feedback" role="status" aria-live="polite"></div>
+</body>
+</html>

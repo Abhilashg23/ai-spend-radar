@@ -1,0 +1,51 @@
+{
+  "shared_rules": "- Free public sources only. Never invent a company, person, amount or URL.\n- Write `UNKNOWN` when unsure. Do not guess.\n- A page-view date is not a publication date. A press-release dateline is a location signal, not proof of HQ.\n- Aggregators, trackers and syndicated releases are not independent sources.\n- Separate verified facts from inferred needs. Label inferences \"(inferred)\".\n- Make no claims about Volopay beyond what its India pages state, and none about AI-vendor acceptance, GST readiness, FX savings or Tally depth.",
+  "prompts": [
+    {
+      "title": "Discovery",
+      "text": "List Indian B2B AI-first startups whose Seed–Series B equity round was announced between {{WINDOW_START}} and {{AS_OF}}. Return company, announcement date, amount, stage and two source URLs from different outlets. Exclude consumer apps, consulting firms, model and compute labs, rounds under $3M and single-source rounds. Mark anything you can't source."
+    },
+    {
+      "title": "Funding verification",
+      "text": "For {{COMPANY}}, confirm date, amount, currency and stage in at least two independent outlets. Report conflicts side by side. For INR rounds, state the USD figure only if an outlet gives it."
+    },
+    {
+      "title": "ICP and India presence",
+      "text": "Check G1–G7 for {{COMPANY}}. Quote the evidence for India HQ or Indian operations, and separate company-controlled sources from third-party ones. If they disagree, mark the location CONFLICTING."
+    },
+    {
+      "title": "Decision-maker",
+      "text": "Find one named founder or finance leader at {{COMPANY}} with a stated role and a source URL. Search for a CFO or finance head, and report NOT_FOUND if none appears. Do not use look-alike company names."
+    },
+    {
+      "title": "Scoring",
+      "text": "Score {{COMPANY}} using `scoring-rules.json`. Show each sub-score with the evidence behind it. Count only retrieved evidence, and never fill gaps by guessing."
+    },
+    {
+      "title": "Claims review",
+      "text": "Review these fields. Label each statement VERIFIED FACT, INFERENCE or UNSUPPORTED VOLOPAY CLAIM. Flag anything about AI-vendor acceptance, GST, FX savings or Tally depth."
+    }
+  ],
+  "prior_corrections": [
+    {
+      "title": "Disseqt AI funding stage",
+      "text": "Claude recorded the Pre-Series A stage as resolved after finding agreement across four sources, and retained Disseqt in the dataset.",
+      "source": "Step 7.1, evidence/06-claude-final-prospect-dataset.md, §1"
+    },
+    {
+      "title": "Clueso HQ and verification",
+      "text": "Claude recorded a conflict between company-controlled location signals, reduced the India score from 15 to 8, and changed the historical assessment to partially verified.",
+      "source": "Step 7.1, evidence/06-claude-final-prospect-dataset.md, §1"
+    },
+    {
+      "title": "Hunar.AI announcement date",
+      "text": "Claude retained 19 October 2026 based on a report referring to Monday and a tracker listing. The first editorial date recorded was 20 October, with the same recency points on either date.",
+      "source": "Step 7.1, evidence/06-claude-final-prospect-dataset.md, §1"
+    },
+    {
+      "title": "Ringg AI and Karta AI stage labels",
+      "text": "Codex standardized the stages to Series A extension and Seed, respectively. The original round-size notes were preserved in data_gaps.",
+      "source": "Step 13, evidence/10-codex-integration-validation.md"
+    }
+  ]
+}

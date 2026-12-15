@@ -1,0 +1,70 @@
+{
+  "corrections": [
+    {
+      "date": "2026-12-14",
+      "historical_reference_date": "2026-12-11",
+      "file": "build/tests/validate_dataset.py",
+      "function": "run_validation",
+      "bug": "Shared unknown website placeholders produced DUPLICATE_COMPANY errors.",
+      "root_cause": "Website normalization lowercased the value before is_unknown performed a case-sensitive comparison with schema.unknown_literals.",
+      "fix": "Check the trimmed original website value against the configured unknown literals before applying the existing website normalization for uniqueness.",
+      "regression_coverage": [
+        "Shared NOT_VERIFIED websites",
+        "Shared UNKNOWN websites",
+        "Shared NOT_FOUND websites",
+        "Duplicate valid URLs after normalization",
+        "Duplicate company names with unknown websites",
+        "Empty and whitespace-only websites",
+        "Invalid website URL",
+        "Mixed valid URLs and placeholders"
+      ],
+      "before": {
+        "normal": {
+          "exit_code": 1,
+          "errors": 5,
+          "warnings": 4,
+          "eligible_count": 10
+        },
+        "duplicate_website_flags": [
+          "Karta AI",
+          "Disseqt AI",
+          "Navana.ai",
+          "Revspot",
+          "Runable"
+        ],
+        "regression_tests": {
+          "passed": 3,
+          "failed": 5,
+          "skipped": 0
+        }
+      },
+      "after": {
+        "normal": {
+          "exit_code": 0,
+          "errors": 0,
+          "warnings": 4,
+          "eligible_count": 10
+        },
+        "strict_manual": {
+          "exit_code": 1,
+          "errors": 3,
+          "warnings": 1,
+          "eligible_count": 10
+        },
+        "regression_tests": {
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0
+        },
+        "automated_tests": {
+          "passed": 86,
+          "failed": 0,
+          "skipped": 0,
+          "javascript_parity": "PASS"
+        },
+        "record_count": 10,
+        "score_or_rank_discrepancies": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "project_name": "AI Spend Radar",
+  "historical_reference_date": "2026-12-11",
+  "record_count": 10,
+  "score_distribution": {
+    "58": 1,
+    "60": 1,
+    "65": 1,
+    "68": 2,
+    "73": 2,
+    "75": 1,
+    "77": 1,
+    "82": 1
+  },
+  "reported_verification_distribution": {
+    "FULLY_VERIFIED": 3,
+    "PARTIALLY_VERIFIED": 7
+  },
+  "reported_verification_basis": "Historical statuses reported by Claude.",
+  "manual_attestation": {
+    "PENDING": 10,
+    "ATTESTED": 0
+  },
+  "validation": {
+    "normal": {
+      "status": "PASS",
+      "exit_code": 0,
+      "errors": 0,
+      "warnings": 4,
+      "eligible_count": 10
+    },
+    "strict_manual": {
+      "status": "FAIL",
+      "exit_code": 1,
+      "errors": 3,
+      "warnings": 1,
+      "eligible_count": 10,
+      "findings": [
+        {
+          "severity": "error",
+          "code": "MANUAL_ATTESTATION_MISSING",
+          "message": "FULLY_VERIFIED needs a human attestation (manual_verification = ATTESTED); the script can only check necessary conditions",
+          "company": "Ringg AI",
+          "field": "manual_verification"
+        },
+        {
+          "severity": "error",
+          "code": "MANUAL_ATTESTATION_MISSING",
+          "message": "FULLY_VERIFIED needs a human attestation (manual_verification = ATTESTED); the script can only check necessary conditions",
+          "company": "NeuralGarage",
+          "field": "manual_verification"
+        },
+        {
+          "severity": "error",
+          "code": "MANUAL_ATTESTATION_MISSING",
+          "message": "FULLY_VERIFIED needs a human attestation (manual_verification = ATTESTED); the script can only check necessary conditions",
+          "company": "Hunar.AI",
+          "field": "manual_verification"
+        }
+      ]
+    },
+    "automated_tests": {
+      "passed": 86,
+      "failed": 0,
+      "skipped": 0,
+      "javascript_parity": "PASS"
+    },
+    "csv_json_equivalence": "PASS",
+    "score_or_rank_discrepancies": 0
+  },
+  "remaining_warnings": [
+    {
+      "severity": "warning",
+      "code": "MANUAL_ATTESTATION_MISSING",
+      "message": "FULLY_VERIFIED needs a human attestation (manual_verification = ATTESTED); the script can only check necessary conditions",
+      "company": "Ringg AI",
+      "field": "manual_verification"
+    },
+    {
+      "severity": "warning",
+      "code": "MANUAL_ATTESTATION_MISSING",
+      "message": "FULLY_VERIFIED needs a human attestation (manual_verification = ATTESTED); the script can only check necessary conditions",
+      "company": "NeuralGarage",
+      "field": "manual_verification"
+    },
+    {
+      "severity": "warning",
+      "code": "MANUAL_ATTESTATION_MISSING",
+      "message": "FULLY_VERIFIED needs a human attestation (manual_verification = ATTESTED); the script can only check necessary conditions",
+      "company": "Hunar.AI",
+      "field": "manual_verification"
+    },
+    {
+      "severity": "warning",
+      "code": "NON_INDEPENDENT_SOURCE",
+      "message": "menafn.com is an aggregator, tracker or syndication host; confirm editorial independence manually",
+      "company": "Clueso",
+      "field": ""
+    }
+  ],
+  "source_verification_limitations": [
+    "URLs are syntax-checked only. The validator makes no network requests, so it cannot confirm that a page is live or supports the claim beside it.",
+    "Editorial independence of sources is a human judgment. Domain differences are necessary, not sufficient.",
+    "Gates G4 (India presence) and G7 (B2B AI-first) are manual attestations.",
+    "Analyst-assigned sub-scores are evidence-dependent judgments. Only range, sums and consistency are checked.",
+    "FULLY_VERIFIED requires human attestation. The script never derives it.",
+    "USD equivalents for non-USD rounds are approximations unless an outlet states them.",
+    "Unknown, NOT_VERIFIED and NOT_FOUND values are preserved, never filled."
+  ],
+  "contributions": {
+    "Claude": "Original research, prospect dataset and historical verification labels. Authored the original validator, scoring rules, scoring implementation and tests.",
+    "Codex": "Integrated the handoff, extracted and prepared the CSV, corrected website duplicate detection, added regression coverage and generated and checked the release files."
+  }
+}

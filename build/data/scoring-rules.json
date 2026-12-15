@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.1",
+  "description": "Single source of truth for AI Spend Radar scoring, eligibility, ranking and verification limits. Read by build/js/scoring.js and build/tests/validate_dataset.py. Edit values here, not in code.",
+  "dates": {
+    "historical_reference_date": "2026-12-11",
+    "funding_window_days": 183,
+    "window_note": "A round is in the window when 0 <= (as_of - funding_date) <= 183 days. For the historical reference date this equals 2026-06-11 through 2026-12-11 inclusive."
+  },
+  "prospect_count": {
+    "assignment_validation": { "min": 10, "max": 15 },
+    "rerun": { "min": 1, "max": 100 },
+    "note": "Historical snapshot validation uses assignment_validation. Reruns use rerun unless overridden on the command line."
+  },
+  "eligibility": {
+    "min_round_usd": 3000000,
+    "max_round_usd": 40000000,
+    "allowed_stages": ["Seed", "Pre-Series A", "Series A", "Series A extension", "Series B"],
+    "stage_note": "Only the text before the first '(' is compared, case-insensitively. Put figures such as round totals in data_gaps, not in funding_stage.",
+    "required_gate_status": "PASS",
+    "min_funding_sources": 2,
+    "excluded_volopay_customer_status": ["CONFIRMED_CUSTOMER"],
+    "manual_gates": {
+      "G4": "India HQ or documented meaningful operations in India. Requires human review of the cited sources.",
+      "G7": "Core product is AI software, models or agents sold to businesses (not consulting, compute or consumer-first). Requires human review."
+    }
+  },
+  "recency": {
+    "unit": "days between funding_date and as_of",
+    "max_points": 15,
+    "tiers": [
+      { "label": "A", "min": 0, "max": 60, "min_inclusive": true, "max_inclusive": true, "points": 15 },
+      { "label": "B", "min": 61, "max": 120, "min_inclusive": true, "max_inclusive": true, "points": 10 },
+      { "label": "C", "min": 121, "max": 183, "min_inclusive": true, "max_inclusive": true, "points": 5 }
+    ],
+    "future_dated": "days < 0 is invalid (FUTURE_DATED), 0 points",
+    "outside_window": "days > 183 is ineligible (OUTSIDE_WINDOW), 0 points"
+  },
+  "round_fit": {
+    "unit": "USD equivalent of new money",
+    "max_points": 10,
+    "tiers": [
+      { "label": "core", "min": 3000000, "max": 25000000, "min_inclusive": true, "max_inclusive": true, "points": 10 },
+      { "label": "large", "min": 25000000, "max": 40000000, "min_inclusive": false, "max_inclusive": true, "points": 6 }
+    ],
+    "below_floor": "usd < 3,000,000 is ineligible (ROUND_BELOW_FLOOR), 0 points",
+    "above_range": "usd > 40,000,000 is ineligible pending manual review (ROUND_ABOVE_RANGE), 0 points. This bound was implicit in the earlier rubric (25-40M scored 6) and is made explicit here."
+  },
+  "analyst_judgments": {
+    "note": "These sub-scores are evidence-dependent analyst judgments. The validator checks range, sums and consistency only. It cannot verify the evidence behind them.",
+    "fields": {
+      "india_score": { "allowed": [15, 8, 3], "rule": "15 = India HQ in 2+ independent sources with no conflicting company-controlled source; 8 = HQ abroad, dual, or conflicting sources but India operations documented; 3 = unclear" },
+      "d1_compute_score": { "allowed": [0, 2, 4, 6, 8, 10], "rule": "10 = disclosed >=1T tokens; 8 = proprietary models + >=1M events/month; 6 = proprietary models only, or >=1M events/month only; 4 = agent product on stated third-party models; 2 = AI product only; 0 = none" },
+      "d2_international_score": { "allowed": [0, 2, 4, 6, 8], "rule": "8 = >=50% customers abroad or customers in 3+ non-India countries; 6 = 2 countries; 4 = 1 country or foreign office; 2 = plan only; 0 = India-only" },
+      "d3_scaleup_score": { "allowed": [0, 1, 3, 5, 7], "rule": "7 = hiring target >=500 or >=3x headcount stated; 5 = explicit hiring numbers or funded multi-country expansion; 3 = funds allocated, no numbers; 1 = generic; 0 = none" },
+      "decision_maker_score": { "allowed": [0, 6, 8, 10, 13, 15], "rule": "0 none; 6 one named in one source; 8 founder/CEO role in 2+ outlets or 2+ founders with no CEO identified; 10 CEO identified plus another co-founder, each in 2+ outlets; +5 if a CFO or finance head is verified (13 and 15 are the +5 variants of 8 and 10)" },
+      "source_score": { "allowed": [10, 6, 3], "rule": "10 = 2+ independent editorial outlets agree and none contradicts; 6 = one independent outlet; 3 = aggregator only" },
+      "g1_headcount_score": { "allowed": [1, 2, 3, 4], "rule": "4 = 40+ employees; 3 = 20-39; 2 = 10-19; 1 = unknown or <10" },
+      "g2_footprint_score": { "allowed": [1, 2, 3], "rule": "3 = 3+ locations/countries documented; 2 = two; 1 = one" },
+      "g3_vendor_score": { "allowed": [1, 2, 3], "rule": "3 = stated reliance on third-party model/cloud/telephony vendors; 2 = customers or operations abroad; 1 = none stated" }
+    }
+  },
+  "components": {
+    "spend_score": { "formula": "d1_compute_score + d2_international_score + d3_scaleup_score", "max_points": 25 },
+    "product_fit_score": { "formula": "g1_headcount_score + g2_footprint_score + g3_vendor_score", "max_points": 10 },
+    "total_score": { "formula": "recency_score + round_score + india_score + spend_score + decision_maker_score + source_score + product_fit_score", "max_points": 100 }
+  },
+  "ranking": {
+    "note": "Computed from recalculated values, never from stored ones. Ranks are sequential (1..n) and fully deterministic.",
+    "order": [
+      { "field": "total_score", "direction": "desc" },
+      { "field": "india_score", "direction": "desc" },
+      { "field": "decision_maker_score", "direction": "desc" },
+      { "field": "funding_date", "direction": "desc" },
+      { "field": "company_name_lower", "direction": "asc" }
+    ]
+  },
+  "schema": {
+    "baseline_columns": [
+      "company_name", "website", "headquarters", "india_presence", "business_model",
+      "funding_date", "funding_amount", "funding_currency", "funding_stage",
+      "funding_source_url", "secondary_source_url",
+      "decision_maker", "decision_maker_role", "decision_maker_source_url",
+      "observed_trigger", "inferred_pain_point", "why_volopay_now",
+      "recency_score", "round_score", "india_score", "spend_score",
+      "d1_compute_score", "d2_international_score", "d3_scaleup_score",
+      "decision_maker_score", "source_score", "product_fit_score",
+      "g1_headcount_score", "g2_footprint_score", "g3_vendor_score",
+      "total_score", "confidence", "verification_status", "rank", "gate_status",
+      "volopay_customer_status", "finance_leader_found", "data_gaps"
+    ],
+    "required_additional_columns": ["funding_amount_usd_equivalent", "usd_equivalent_basis", "hq_status"],
+    "optional_columns": ["id", "additional_source_urls", "manual_verification", "manual_verification_note"],
+    "integer_columns": [
+      "recency_score", "round_score", "india_score", "spend_score",
+      "d1_compute_score", "d2_international_score", "d3_scaleup_score",
+      "decision_maker_score", "source_score", "product_fit_score",
+      "g1_headcount_score", "g2_footprint_score", "g3_vendor_score",
+      "total_score", "rank"
+    ],
+    "number_columns": ["funding_amount", "funding_amount_usd_equivalent"],
+    "date_columns": ["funding_date"],
+    "url_columns": ["funding_source_url", "secondary_source_url", "decision_maker_source_url"],
+    "required_nonblank_fields": [
+      "company_name", "headquarters", "india_presence", "business_model",
+      "funding_date", "funding_amount", "funding_currency", "funding_stage",
+      "funding_source_url", "secondary_source_url",
+      "decision_maker", "decision_maker_role", "decision_maker_source_url",
+      "observed_trigger", "inferred_pain_point", "why_volopay_now",
+      "confidence", "verification_status", "gate_status", "hq_status",
+      "volopay_customer_status", "finance_leader_found", "data_gaps",
+      "funding_amount_usd_equivalent"
+    ],
+    "unknown_literals": ["UNKNOWN", "NOT_VERIFIED", "NOT_FOUND"],
+    "unknown_allowed_fields": ["website", "volopay_customer_status", "finance_leader_found", "hq_status"],
+    "enums": {
+      "confidence": ["High", "Medium", "Low"],
+      "verification_status": ["FULLY_VERIFIED", "PARTIALLY_VERIFIED"],
+      "gate_status": ["PASS"],
+      "hq_status": ["CONFIRMED", "CONFLICTING", "ABROAD_WITH_INDIA_OPS", "UNKNOWN"],
+      "funding_currency": ["USD", "INR"],
+      "volopay_customer_status": ["UNKNOWN", "CONFIRMED_CUSTOMER", "CONFIRMED_NOT_CUSTOMER"],
+      "finance_leader_found": ["YES", "NO", "UNKNOWN"],
+      "manual_verification": ["ATTESTED", "PENDING", "UNKNOWN"]
+    }
+  },
+  "sources": {
+    "required_scheme": "https",
+    "multi_part_suffixes": ["co.in", "co.uk", "com.au", "org.uk", "com.sg"],
+    "non_independent_domains": [
+      "dealroom.co", "fundz.net", "tracxn.com", "raising.fi", "crunchbase.com", "pitchbook.com",
+      "menafn.com", "globenewswire.com", "prnewswire.com", "businesswire.com",
+      "finance.yahoo.com", "msn.com", "linkedin.com"
+    ],
+    "independence_note": "Different domains are necessary but not sufficient evidence of editorial independence. Syndicated press releases, aggregators and trackers can sit on different domains while repeating one origin. The validator warns on known cases and never certifies independence."
+  },
+  "verification": {
+    "fully_verified_preconditions": [
+      "website is a valid URL (not UNKNOWN or NOT_VERIFIED)",
+      "hq_status is CONFIRMED",
+      "decision_maker, decision_maker_role and a valid decision_maker_source_url are present",
+      "source_score is 10",
+      "confidence is not Low",
+      "two funding source URLs on different domains"
+    ],
+    "policy": "The validator never assigns FULLY_VERIFIED. Preconditions are necessary, not sufficient. A stored FULLY_VERIFIED status that fails a precondition is an error. A stored FULLY_VERIFIED status without manual_verification = ATTESTED produces a warning (an error with --strict-manual). Sufficiency is a human judgment.",
+    "limitations": [
+      "URLs are syntax-checked only. The validator makes no network requests, so it cannot confirm that a page is live or supports the claim beside it.",
+      "Editorial independence of sources is a human judgment. Domain differences are necessary, not sufficient.",
+      "Gates G4 (India presence) and G7 (B2B AI-first) are manual attestations.",
+      "Analyst-assigned sub-scores are evidence-dependent judgments. Only range, sums and consistency are checked.",
+      "FULLY_VERIFIED requires human attestation. The script never derives it.",
+      "USD equivalents for non-USD rounds are approximations unless an outlet states them.",
+      "Unknown, NOT_VERIFIED and NOT_FOUND values are preserved, never filled."
+    ]
+  },
+  "claims_lint": {
+    "scan_fields": ["inferred_pain_point", "why_volopay_now", "observed_trigger"],
+    "label_required_fields": ["inferred_pain_point", "why_volopay_now"],
+    "label_regex": "inferred|hypothesis",
+    "banned_patterns": [
+      "\\bguarantee[sd]?\\b",
+      "\\bGST[- ](ready|compliant|compliance)\\b",
+      "\\b(lower|cheaper|better|reduced?)\\s+(FX|forex|exchange)\\b",
+      "\\bsav(e|es|ing|ings)\\b.{0,24}(\\bcost|\\bmoney|\\bpercent|%)",
+      "\\b(accepted|works)\\s+(by|with)\\s+(all|every|any)\\s+(AI\\s+)?vendors?\\b",
+      "\\bTally\\b.{0,20}\\b(seamless|fully|guaranteed)\\b",
+      "\\b(will|to)\\s+(definitely|certainly)\\b"
+    ]
+  },
+  "runtime_dependency_policy": {
+    "scan_extensions": [".html", ".htm", ".css", ".js", ".mjs"],
+    "allowed_hosts": ["localhost", "127.0.0.1", "[::1]"],
+    "note": "Relative paths and localhost requests are allowed (the dashboard fetches its own data files from a local server). Any other host in a script src, stylesheet href, @import, fetch, XMLHttpRequest, import() or WebSocket is a violation. Plain anchor links to source pages are navigation, not runtime dependencies, and are allowed."
+  },
+  "discovery": {
+    "search_dirs": ["evidence", "research"],
+    "required_header_columns": ["company_name", "d1_compute_score"]
+  }
+}
