@@ -6,6 +6,20 @@ A funding announcement gives a growth team a timely reason to research an accoun
 
 The dashboard recalculates the shortlist, filters and exports prospects, separates observations from spending hypotheses, and surfaces source gaps. It also includes the scoring methodology, six Claude prompts, a correction log and a monthly rerun guide.
 
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Netlify-00C7B7?style=for-the-badge&logo=netlify&logoColor=white)](https://ai-spend-radar.netlify.app)
+
+## Live Demo
+
+**Explore AI Spend Radar:** [Launch Dashboard](https://ai-spend-radar.netlify.app)
+
+The application is publicly hosted on Netlify and requires no installation, authentication, or API keys.
+
+**Hosting:** Netlify  
+**Architecture:** Static HTML, CSS, JavaScript and JSON  
+**Dataset:** 10 prospect records  
+**Reference date:** December 11, 2026  
+**Automated tests:** 86 passed
+
 ## Quick start
 
 Use Python 3.10 or newer and a browser. The dashboard uses HTML, CSS, vanilla JavaScript, local CSV and JSON, and Python’s standard-library HTTP server. It requires no package installation. Node.js is needed to execute the JavaScript parity test.
